@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>バーコードで相場チェック</title>
-<meta name="claude:search" content="スマホのカメラでバーコードを読むか型番を打つと、メルカリの売り切れ、eBayの売れた品、Amazon、ヤフオクの落札相場の検索をそれぞれ1タップで開けるページ。家の品を売る前の相場チェック用。白地に黄色の差し色、大きなボタンが並ぶシンプルな道具。バーコードスキャナー、査定、価格比較とも呼べる。">
+<meta name="claude:search" content="スマホのカメラでバーコードを読むか型番を打つと、メルカリの売り切れ、eBayの売れた品、Amazon、Keepa、ヤフオクの落札相場の検索をそれぞれ1タップで開けるページ。家の品を売る前の相場チェック用。白地に黄色の差し色、大きなボタンが並ぶシンプルな道具。バーコードスキャナー、査定、価格比較とも呼べる。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@600;800&family=Noto+Sans+JP:wght@400;700&display=swap" rel="stylesheet">
 <style>
@@ -96,6 +96,7 @@ const SITES = [
   {name:'メルカリ', note:'売り切れの品', url:w=>'https://jp.mercari.com/search?keyword='+w+'&status=sold_out%7Ctrading&sort=created_time&order=desc'},
   {name:'eBay', note:'売れた品(海外)', url:w=>'https://www.ebay.com/sch/i.html?_nkw='+w+'&LH_Sold=1&LH_Complete=1'},
   {name:'Amazon', note:'いまの販売価格', url:w=>'https://www.amazon.co.jp/s?k='+w},
+  {name:'Keepa', note:'Amazonの値段の流れ', url:w=>'https://keepa.com/#!search/5-'+w},
   {name:'ヤフオク', note:'落札相場(過去180日)', url:w=>'https://auctions.yahoo.co.jp/closedsearch/closedsearch?p='+w},
   {name:'Google', note:'番号から品名を確かめる', url:w=>'https://www.google.com/search?q='+w}
 ];
@@ -130,7 +131,7 @@ function show(raw){
 
 function emptyLinks(){
   const box = $('links'); box.textContent='';
-  SITES.slice(0,4).forEach(s=>{ const a=document.createElement('a'); a.href='#'; a.tabIndex=-1; const b=document.createElement('b'); b.textContent=s.name; const sp=document.createElement('span'); sp.textContent=s.note; const i=document.createElement('i'); i.textContent='›'; a.append(b,i,sp); box.appendChild(a); });
+  SITES.slice(0,5).forEach(s=>{ const a=document.createElement('a'); a.href='#'; a.tabIndex=-1; const b=document.createElement('b'); b.textContent=s.name; const sp=document.createElement('span'); sp.textContent=s.note; const i=document.createElement('i'); i.textContent='›'; a.append(b,i,sp); box.appendChild(a); });
 }
 
 function shrink(img, max, band){
