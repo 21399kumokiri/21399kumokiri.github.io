@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>バーコードで相場チェック</title>
+<meta name="claude:search" content="スマホのカメラでバーコードを読むか型番を打つと、メルカリの売り切れ、eBayの売れた品、Amazon、ヤフオクの落札相場の検索をそれぞれ1タップで開けるページ。家の品を売る前の相場チェック用。白地に黄色の差し色、大きなボタンが並ぶシンプルな道具。バーコードスキャナー、査定、価格比較とも呼べる。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@600;800&family=Noto+Sans+JP:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#101418);--ink:light-dark(#101418,#eef1f4);--mute:light-dark(#5b6670,#9aa6b1);--line:light-dark(#dfe3e7,#2a3138);--card:light-dark(#f4f6f8,#182027);--acc:#ffd84a;--accInk:#101418}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans JP","Hiragino Sans",system-ui,sans-serif;overflow-x:clip}
+main{max-width:640px;margin:0 auto;padding:20px 16px 48px}
+h1{font:800 32px/1.1 Manrope,"Noto Sans JP",sans-serif;margin:4px 0 6px}
+.sub{color:var(--mute);margin:0 0 18px;font-size:15px}
+.slab{background:var(--acc);color:var(--accInk);border-radius:18px;padding:18px}
+.big{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:64px;border:0;border-radius:14px;background:var(--accInk);color:#fff;font:700 19px/1.2 "Noto Sans JP",sans-serif;cursor:pointer}
+.big svg{width:26px;height:26px}
+label{display:block;font-weight:700;font-size:14px;margin:16px 0 6px}
+.slab label{color:var(--accInk)}
+.row{display:flex;gap:8px}
+input[type=text]{flex:1;min-height:52px;border:2px solid var(--accInk);border-radius:12px;padding:0 14px;font:17px "Noto Sans JP",sans-serif;background:#fff;color:#101418}
+.go{min-width:84px;min-height:52px;border:0;border-radius:12px;background:var(--accInk);color:#fff;font:700 16px "Noto Sans JP",sans-serif;cursor:pointer}
+#video{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:12px;margin-top:12px;background:#000;display:block}
+.stop{width:100%;margin-top:8px}
+.sub2{width:100%;min-height:48px;margin-top:10px;border:2px solid var(--accInk);border-radius:12px;background:transparent;color:var(--accInk);font:700 16px "Noto Sans JP",sans-serif;cursor:pointer}
+#msg{min-height:1.5em;margin:10px 0 0;font-size:14px;color:var(--accInk)}
+#preview{display:none;max-width:100%;max-height:160px;border-radius:10px;margin-top:10px}
+h2{font:700 18px/1.3 "Noto Sans JP",sans-serif;margin:26px 0 4px}
+#word{font:800 22px/1.2 Manrope,"Noto Sans JP",sans-serif;overflow-wrap:anywhere;margin:0 0 12px}
+.links{display:grid;gap:10px}
+.links a{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:4px 12px;min-height:64px;padding:12px 16px;border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);text-decoration:none}
+.links a b{font-size:17px}
+.links a span{grid-column:1;color:var(--mute);font-size:13px}
+.links a i{grid-row:1/3;grid-column:2;font-style:normal;font-size:22px;color:var(--mute)}
+.links.off a{pointer-events:none;opacity:.45}
+.hint{color:var(--mute);font-size:13px;margin:10px 0 0}
+#hist{list-style:none;padding:0;margin:8px 0 0;display:flex;flex-wrap:wrap;gap:8px}
+#hist button{min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:22px;background:var(--bg);color:var(--ink);font:15px "Noto Sans JP",sans-serif;cursor:pointer}
+.clear{background:none;border:0;color:var(--mute);text-decoration:underline;font-size:13px;min-height:44px;cursor:pointer;padding:0}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #2b6cff;outline-offset:2px}
+details{margin-top:26px;color:var(--mute);font-size:14px}
+summary{cursor:pointer;min-height:44px;display:flex;align-items:center}
+</style>
+</head>
+<body>
+<main>
+  <h1>バーコードで相場チェック</h1>
+  <p class="sub">カメラで読むか打つと、売れた値段の検索をまとめて開けます。</p>
+
+  <section class="slab">
+    <button class="big" id="cam" type="button">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2"/><path d="M7 8v8M10 8v8M13 8v8M16 8v8"/></svg>
+      カメラで読む
+    </button>
+    <div id="camBox" hidden>
+      <video id="video" playsinline muted></video>
+      <button class="go stop" id="stop" type="button">カメラを止める</button>
+    </div>
+    <button class="sub2" id="shoot" type="button">写真から読む</button>
+    <input id="file" type="file" accept="image/*" hidden>
+    <img id="preview" alt="撮ったバーコード">
+    <p id="msg" role="status"></p>
+
+    <label for="q">番号・型番・品名で調べる</label>
+    <form class="row" id="form">
+      <input type="text" id="q" inputmode="text" autocomplete="off" placeholder="例:4901234567894 / EEX-MABT01">
+      <button class="go" type="submit">調べる</button>
+    </form>
+  </section>
+
+  <h2>相場を見る</h2>
+  <p id="word">まだ何も入っていません</p>
+  <div class="links off" id="links"></div>
+  <p class="hint">メルカリは売り切れ、ヤフオクは落札済みの品を出します。番号で見つからないときは、Googleで品名を確かめて、品名で調べ直すと出やすくなります。</p>
+
+  <h2>最近調べたもの</h2>
+  <ul id="hist"></ul>
+  <button class="clear" id="clear" type="button">履歴を消す</button>
+
+  <details>
+    <summary>うまく読めないとき</summary>
+    <p>「カメラで読む」を押し、バーコードを枠の真ん中に大きく、まっすぐ写すと読みやすくなります。初回はカメラの使用を許可してください。</p>
+    <p>読めないときは、バーコードの下の数字を打ち込むか、Googleレンズでバーコードを写して出てきた数字をコピーし、上の欄に貼り付けてください。</p>
+    <p>履歴はこのスマホの中だけに残り、どこにも送りません。値段そのものは各サイトのページで見ます。</p>
+  </details>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/@zxing/library@0.21.3/umd/index.min.js" defer></script>
+<script>
+{
+const $ = id => document.getElementById(id);
+const SITES = [
+  {name:'メルカリ', note:'売り切れの品', url:w=>'https://jp.mercari.com/search?keyword='+w+'&status=sold_out%7Ctrading&sort=created_time&order=desc'},
+  {name:'eBay', note:'売れた品(海外)', url:w=>'https://www.ebay.com/sch/i.html?_nkw='+w+'&LH_Sold=1&LH_Complete=1'},
+  {name:'Amazon', note:'いまの販売価格', url:w=>'https://www.amazon.co.jp/s?k='+w},
+  {name:'ヤフオク', note:'落札相場(過去180日)', url:w=>'https://auctions.yahoo.co.jp/closedsearch/closedsearch?p='+w},
+  {name:'Google', note:'番号から品名を確かめる', url:w=>'https://www.google.com/search?q='+w}
+];
+const KEY = 'satei-history';
+let hist = [];
+try { hist = JSON.parse(localStorage.getItem(KEY) || '[]'); if (!Array.isArray(hist)) hist = []; } catch (e) { hist = []; }
+
+function save(){ try { localStorage.setItem(KEY, JSON.stringify(hist)); } catch (e) {} }
+
+function drawHist(){
+  const ul = $('hist'); ul.textContent = '';
+  if (!hist.length){ const li=document.createElement('li'); li.textContent='まだありません'; li.style.color='var(--mute)'; li.style.fontSize='14px'; ul.appendChild(li); $('clear').hidden = true; return; }
+  $('clear').hidden = false;
+  hist.forEach(w => { const li=document.createElement('li'); const b=document.createElement('button'); b.type='button'; b.textContent=w; b.onclick=()=>{ $('q').value=w; show(w); }; li.appendChild(b); ul.appendChild(li); });
+}
+
+function show(raw){
+  const w = (raw||'').trim().replace(/\s+/g,' ');
+  if (!w) return;
+  $('word').textContent = w;
+  const enc = encodeURIComponent(w);
+  const box = $('links'); box.textContent = ''; box.classList.remove('off');
+  SITES.forEach(s => {
+    const a = document.createElement('a'); a.href = s.url(enc); a.target = '_blank'; a.rel = 'noopener';
+    const b = document.createElement('b'); b.textContent = s.name;
+    const sp = document.createElement('span'); sp.textContent = s.note;
+    const i = document.createElement('i'); i.textContent = '›'; i.setAttribute('aria-hidden','true');
+    a.append(b, i, sp); box.appendChild(a);
+  });
+  hist = [w, ...hist.filter(x => x !== w)].slice(0, 20); save(); drawHist();
+}
+
+function emptyLinks(){
+  const box = $('links'); box.textContent='';
+  SITES.slice(0,4).forEach(s=>{ const a=document.createElement('a'); a.href='#'; a.tabIndex=-1; const b=document.createElement('b'); b.textContent=s.name; const sp=document.createElement('span'); sp.textContent=s.note; const i=document.createElement('i'); i.textContent='›'; a.append(b,i,sp); box.appendChild(a); });
+}
+
+function shrink(img, max, band){
+  const w0 = img.naturalWidth, h0 = img.naturalHeight;
+  let sx = 0, sy = 0, sw = w0, sh = h0;
+  if (band){ sh = Math.round(h0 * 0.5); sy = Math.round((h0 - sh) / 2); }
+  const k = Math.min(1, max / Math.max(sw, sh));
+  const c = document.createElement('canvas');
+  c.width = Math.round(sw * k); c.height = Math.round(sh * k);
+  c.getContext('2d').drawImage(img, sx, sy, sw, sh, 0, 0, c.width, c.height);
+  return c;
+}
+
+async function decode(file){
+  const url = URL.createObjectURL(file);
+  const img = $('preview'); img.src = url; img.style.display = 'block';
+  await img.decode().catch(()=>{});
+  const tries = [img, shrink(img, 1600, false), shrink(img, 1200, true), shrink(img, 800, false)];
+  if ('BarcodeDetector' in window){
+    try {
+      const det = new BarcodeDetector({formats:['ean_13','ean_8','upc_a','upc_e','code_128','code_39','itf','qr_code']});
+      for (const t of tries){ const r = await det.detect(t).catch(()=>[]); if (r.length) return r[0].rawValue; }
+    } catch (e) {}
+  }
+  if (window.ZXing){
+    const hints = new Map(); hints.set(ZXing.DecodeHintType.TRY_HARDER, true);
+    const reader = new ZXing.MultiFormatReader(); reader.setHints(hints);
+    for (const t of tries.slice(1)){
+      try {
+        const src = new ZXing.HTMLCanvasElementLuminanceSource(t);
+        const r = reader.decode(new ZXing.BinaryBitmap(new ZXing.HybridBinarizer(src)));
+        if (r) return r.getText();
+      } catch (e) {}
+    }
+  }
+  return null;
+}
+
+$('shoot').onclick = () => $('file').click();
+let stream = null, timer = null;
+function stopCam(){ if (timer) clearTimeout(timer); timer = null; if (stream) stream.getTracks().forEach(t=>t.stop()); stream = null; $('camBox').hidden = true; $('cam').hidden = false; }
+function found(code){ stopCam(); $('msg').textContent = '読めました:' + code; $('q').value = code; show(code); if (navigator.vibrate) navigator.vibrate(80); $('word').scrollIntoView({behavior:'smooth', block:'start'}); }
+$('cam').onclick = async () => {
+  $('msg').textContent = 'カメラを起動しています…';
+  try {
+    stream = await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'}, width:{ideal:1280}, height:{ideal:720}}, audio:false});
+  } catch (e) { $('msg').textContent = 'カメラを使えませんでした。カメラの許可を確かめるか、「写真から読む」を使ってください。'; return; }
+  const v = $('video'); v.srcObject = stream; $('camBox').hidden = false; $('cam').hidden = true;
+  await v.play().catch(()=>{});
+  $('msg').textContent = 'バーコードを枠いっぱいに写してください';
+  let det = null;
+  if ('BarcodeDetector' in window){ try { det = new BarcodeDetector({formats:['ean_13','ean_8','upc_a','upc_e','code_128','code_39','itf','qr_code']}); } catch (e) {} }
+  let reader = null;
+  if (!det && window.ZXing){ reader = new ZXing.MultiFormatReader(); const h = new Map(); h.set(ZXing.DecodeHintType.TRY_HARDER, true); reader.setHints(h); }
+  const c = document.createElement('canvas');
+  const tick = async () => {
+    if (!stream) return;
+    try {
+      if (det){ const r = await det.detect(v); if (r.length) return found(r[0].rawValue); }
+      else if (reader && v.videoWidth){
+        c.width = 800; c.height = Math.round(800 * v.videoHeight / v.videoWidth);
+        c.getContext('2d').drawImage(v, 0, 0, c.width, c.height);
+        try { const r = reader.decode(new ZXing.BinaryBitmap(new ZXing.HybridBinarizer(new ZXing.HTMLCanvasElementLuminanceSource(c)))); if (r) return found(r.getText()); } catch (e) {}
+      }
+    } catch (e) {}
+    timer = setTimeout(tick, 250);
+  };
+  tick();
+};
+$('stop').onclick = () => { stopCam(); $('msg').textContent = ''; };
+$('file').onchange = async e => {
+  const f = e.target.files && e.target.files[0]; if (!f) return;
+  $('msg').textContent = '読み取っています…';
+  const code = await decode(f);
+  e.target.value = '';
+  if (code){ $('msg').textContent = '読めました:' + code; $('q').value = code; show(code); $('word').scrollIntoView({behavior:'smooth', block:'start'}); }
+  else { $('msg').textContent = '読めませんでした。もっと近づいて撮り直すか、バーコードの下の数字を打ち込んでください。'; }
+};
+$('form').onsubmit = e => { e.preventDefault(); show($('q').value); $('q').blur(); };
+$('clear').onclick = () => { hist = []; save(); drawHist(); };
+
+emptyLinks(); drawHist();
+}
+</script>
+
+</body>
+</html>
