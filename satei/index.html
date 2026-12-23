@@ -39,6 +39,13 @@ h2{font:700 18px/1.3 "Noto Sans JP",sans-serif;margin:26px 0 4px}
 .hint{color:var(--mute);font-size:13px;margin:10px 0 0}
 #hist{list-style:none;padding:0;margin:8px 0 0;display:flex;flex-wrap:wrap;gap:8px}
 #hist button{min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:22px;background:var(--bg);color:var(--ink);font:15px "Noto Sans JP",sans-serif;cursor:pointer}
+.fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.fields label{margin:10px 0 4px}
+.fields input,.fields select{width:100%;min-height:52px;border:2px solid var(--line);border-radius:12px;padding:0 12px;font:18px "Noto Sans JP",sans-serif;background:var(--bg);color:var(--ink)}
+#verdict{margin-top:14px;border-radius:16px;padding:16px;text-align:center;background:var(--card);border:2px solid var(--line)}
+#verdict b{display:block;font:800 34px/1.2 Manrope,"Noto Sans JP",sans-serif}
+#verdict.ok{background:#0f7a3d;border-color:#0f7a3d;color:#fff}
+#verdict.ng{background:#b42318;border-color:#b42318;color:#fff}
 .clear{background:none;border:0;color:var(--mute);text-decoration:underline;font-size:13px;min-height:44px;cursor:pointer;padding:0}
 button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #2b6cff;outline-offset:2px}
 details{margin-top:26px;color:var(--mute);font-size:14px}
@@ -48,7 +55,7 @@ summary{cursor:pointer;min-height:44px;display:flex;align-items:center}
 <body>
 <main>
   <h1>バーコードで相場チェック</h1>
-  <p class="sub">カメラで読むか打つと、売れた値段の検索をまとめて開けます。</p>
+  <p class="sub">新品のバーコードを読んで、相場を見て、2つの値段を入れると、仕入れていいかが分かります。</p>
 
   <section class="slab">
     <button class="big" id="cam" type="button">
@@ -75,6 +82,17 @@ summary{cursor:pointer;min-height:44px;display:flex;align-items:center}
   <p id="word">まだ何も入っていません</p>
   <div class="links off" id="links"></div>
   <p class="hint">メルカリは売り切れ、ヤフオクは落札済みの品を出します。番号で見つからないときは、Googleで品名を確かめて、品名で調べ直すと出やすくなります。</p>
+  <h2>仕入れていい?</h2>
+  <div class="fields">
+    <div><label for="cost">仕入れ値(円・税込)</label><input id="cost" type="number" inputmode="numeric" min="0"></div>
+    <div><label for="price">売れそうな値段(円)</label><input id="price" type="number" inputmode="numeric" min="0"></div>
+    <div><label for="market">売り先</label><select id="market"><option value="mercari">メルカリ</option><option value="ebay">eBay</option><option value="amazon">Amazon</option></select></div>
+    <div><label for="fee">手数料(%)</label><input id="fee" type="number" inputmode="decimal" min="0" max="99" step="0.1"></div>
+    <div><label for="ship">送料(円)</label><input id="ship" type="number" inputmode="numeric" min="0"></div>
+  </div>
+  <div id="verdict" role="status"></div>
+  <p class="hint">利益500円以上、かつ利益率(利益÷売値)20%以上で⭕️です。手数料と送料は目安なので、実際の数字に直してください(直した値はこのスマホに残ります)。eBayは円に直して入れます。梱包代や関税などは入っていません。</p>
+
   <a href="https://claude.ai/code/project/chan_012CBFmpySSNxiMfutZZBmFa" target="_blank" rel="noopener" style="display:flex;align-items:center;justify-content:center;width:100%;min-height:52px;margin-top:14px;border-radius:12px;background:var(--acc);color:var(--accInk);font:700 16px/1.2 'Noto Sans JP',sans-serif;text-decoration:none">査定を開く</a>
 
   <h2>最近調べたもの</h2>
@@ -114,10 +132,41 @@ function drawHist(){
   hist.forEach(w => { const li=document.createElement('li'); const b=document.createElement('button'); b.type='button'; b.textContent=w; b.onclick=()=>{ $('q').value=w; show(w); }; li.appendChild(b); ul.appendChild(li); });
 }
 
+const RATES_KEY = 'satei-rates';
+let rates = {mercari:{fee:10,ship:750}, ebay:{fee:15,ship:2000}, amazon:{fee:15,ship:750}};
+try { const r = JSON.parse(localStorage.getItem(RATES_KEY) || '{}'); for (const k in rates) if (r && r[k]) rates[k] = {...rates[k], ...r[k]}; } catch (e) {}
+const yen = n => Math.round(n).toLocaleString('ja-JP') + '円';
+
+function judge(){
+  const box = $('verdict'); box.className = ''; box.textContent = '';
+  const num = id => $(id).value === '' ? NaN : Number($(id).value);
+  const cost = num('cost'), price = num('price'), fee = num('fee'), ship = num('ship');
+  if (!(price > 0) || !(fee >= 0) || !(ship >= 0)){ box.textContent = '売れそうな値段を入れてください'; return; }
+  const net = price - Math.floor(price * fee / 100) - ship;
+  const limit = Math.floor(net - Math.max(500, price * 0.2));
+  const limitText = limit > 0 ? '仕入れ値が' + yen(limit) + '以下ならOK' : 'この売値では、仕入れ値が0円でも基準に届きません';
+  if (!(cost >= 0)){ box.textContent = limitText; return; }
+  const gain = net - cost, ok = gain >= 500 && gain >= price * 0.2;
+  box.className = ok ? 'ok' : 'ng';
+  const b = document.createElement('b'); b.textContent = ok ? '⭕️ 仕入れOK' : '❌ 見送り';
+  const d = document.createElement('div'); d.textContent = '利益 ' + yen(gain) + '(利益率 ' + (Math.floor(gain / price * 1000) / 10) + '%)';
+  const l = document.createElement('div'); l.textContent = limitText;
+  box.append(b, d, l);
+}
+function loadRates(){ const r = rates[$('market').value]; $('fee').value = r.fee; $('ship').value = r.ship; judge(); }
+$('market').onchange = loadRates;
+['cost','price'].forEach(id => $(id).oninput = judge);
+['fee','ship'].forEach(id => $(id).oninput = () => {
+  if ($(id).value !== '') { rates[$('market').value][id] = Number($(id).value); try { localStorage.setItem(RATES_KEY, JSON.stringify(rates)); } catch (e) {} }
+  judge();
+});
+let last = '';
+
 function show(raw){
   const w = (raw||'').trim().replace(/\s+/g,' ');
   if (!w) return;
   $('word').textContent = w;
+  if (w !== last){ $('cost').value = ''; $('price').value = ''; last = w; judge(); }
   const enc = encodeURIComponent(w);
   const box = $('links'); box.textContent = ''; box.classList.remove('off');
   SITES.forEach(s => {
@@ -214,7 +263,7 @@ $('file').onchange = async e => {
 $('form').onsubmit = e => { e.preventDefault(); show($('q').value); $('q').blur(); };
 $('clear').onclick = () => { hist = []; save(); drawHist(); };
 
-emptyLinks(); drawHist();
+emptyLinks(); drawHist(); loadRates();
 }
 </script>
 
